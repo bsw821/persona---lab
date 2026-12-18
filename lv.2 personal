@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FocusDesk — 모바일 집중·과제 대시보드</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --break: #059669;
+      --break-hover: #047857;
+      --break-soft: rgba(5, 150, 105, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --prio-high-text: #b91c1c;
+      --prio-high-bg: #fee2e2;
+      --prio-med-text: #b45309;
+      --prio-med-bg: #fef3c7;
+      --prio-low-text: #0369a1;
+      --prio-low-bg: #e0f2fe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --touch-min: 44px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --border: #263244;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --break: #10b981;
+      --break-hover: #34d399;
+      --break-soft: rgba(16, 185, 129, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --prio-high-text: #fca5a5;
+      --prio-high-bg: rgba(220, 38, 38, 0.22);
+      --prio-med-text: #fcd34d;
+      --prio-med-bg: rgba(217, 119, 6, 0.22);
+      --prio-low-text: #7dd3fc;
+      --prio-low-bg: rgba(2, 132, 199, 0.22);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      min-height: var(--touch-min);
+      min-width: var(--touch-min);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 14px 36px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .brand-date {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    /* Layout Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* Active Focus Banner */
+    .focus-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+
+    .focus-banner-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .focus-banner-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .focus-banner-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .focus-banner-empty {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .banner-btn {
+      padding: 0 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 9px;
+      min-height: 44px;
+    }
+
+    .mode-btn.active[data-mode="focus"] {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .mode-btn.active[data-mode="break"] {
+      background: var(--break);
+      color: #ffffff;
+    }
+
+    /* Timer Ring */
+    .timer-visual {
+      position: relative;
+      width: 216px;
+      height: 216px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer-track {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 10;
+    }
+
+    .timer-progress {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.25s linear, stroke 0.2s ease;
+    }
+
+    .timer-progress.is-break {
+      stroke: var(--break);
+    }
+
+    .timer-center {
+      position: absolute;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .timer-digits {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .timer-status-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    /* Timer Controls */
+    .timer-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 0 18px;
+      min-height: 48px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary.is-break {
+      background: var(--break);
+    }
+
+    .btn-primary.is-break:hover {
+      background: var(--break-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0 16px;
+      min-height: 48px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+    }
+
+    /* Custom Duration Row */
+    .duration-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .duration-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .duration-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 0;
+      flex-shrink: 0;
+    }
+
+    .stepper-btn:hover {
+      background: var(--border);
+    }
+
+    .stepper-input {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .stepper-input::-webkit-inner-spin-button,
+    .stepper-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Task Input Form */
+    .task-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .task-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.95rem;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .priority-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .prio-choice {
+      min-height: 44px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .prio-choice.selected[data-prio="high"] {
+      background: var(--prio-high-bg);
+      color: var(--prio-high-text);
+      border-color: transparent;
+    }
+
+    .prio-choice.selected[data-prio="medium"] {
+      background: var(--prio-med-bg);
+      color: var(--prio-med-text);
+      border-color: transparent;
+    }
+
+    .prio-choice.selected[data-prio="low"] {
+      background: var(--prio-low-bg);
+      color: var(--prio-low-text);
+      border-color: transparent;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .filter-chip.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    /* Task List */
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 8px 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .task-item.is-pinned {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .task-item.is-done {
+      opacity: 0.68;
+    }
+
+    .check-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 10px;
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .task-item.is-done .check-box {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .task-title {
+      font-size: 0.93rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .task-item.is-done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .prio-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .prio-tag.high { background: var(--prio-high-bg); color: var(--prio-high-text); }
+    .prio-tag.medium { background: var(--prio-med-bg); color: var(--prio-med-text); }
+    .prio-tag.low { background: var(--prio-low-bg); color: var(--prio-low-text); }
+
+    .pomo-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .pin-btn {
+      width: 44px;
+      height: 44px;
+      color: var(--text-muted);
+    }
+
+    .pin-btn.active {
+      color: var(--primary);
+    }
+
+    .del-btn {
+      width: 44px;
+      height: 44px;
+      color: var(--text-muted);
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .clear-done-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 10px;
+      min-height: 44px;
+    }
+
+    .clear-done-btn:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* Analytics / Report */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar-wrap {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chart-subtitle {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chart-readout {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-container {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px 6px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-bar-hit {
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast-region {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 380px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--surface);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      animation: toastIn 0.2s ease;
+      pointer-events: auto;
+      text-align: center;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1100;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      width: min(100%, 360px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      font-weight: 700;
+      min-height: 46px;
+    }
+
+    /* Tablet & Desktop Responsive Layout */
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 20px 24px 40px;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: minmax(340px, 420px) 1fr;
+        gap: 18px;
+      }
+
+      .left-col {
+        position: sticky;
+        top: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>FocusDesk</span>
+        </div>
+        <span class="brand-date" id="todayDateLabel"></span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="알림음 켜기/끄기" title="알림음 전환"></button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="다크/라이트 테마 전환" title="테마 전환"></button>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <div class="left-col">
+        <!-- Pomodoro Card -->
+        <section class="card" aria-label="뽀모도로 집중 타이머">
+          <div class="focus-banner" id="focusBanner">
+            <div class="focus-banner-info">
+              <div class="focus-banner-label" id="focusBannerLabel">현재 집중 대상</div>
+              <div class="focus-banner-title" id="focusBannerTitle">등록된 할 일이 없습니다</div>
+            </div>
+            <button type="button" class="banner-btn" id="focusBannerAction" hidden>해제</button>
+          </div>
+
+          <div class="mode-switch" role="tablist" aria-label="타이머 모드">
+            <button type="button" class="mode-btn active" data-mode="focus" role="tab" aria-selected="true">집중</button>
+            <button type="button" class="mode-btn" data-mode="break" role="tab" aria-selected="false">휴식</button>
+          </div>
+
+          <div class="timer-visual">
+            <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="timer-track" cx="110" cy="110" r="98"></circle>
+              <circle class="timer-progress" id="timerRing" cx="110" cy="110" r="98"></circle>
+            </svg>
+            <div class="timer-center">
+              <div class="timer-digits" id="timerDisplay" aria-live="off">25:00</div>
+              <div class="timer-status-pill" id="timerStatusText">대기 중</div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="btn-primary" id="startPauseBtn">집중 시작</button>
+            <button type="button" class="btn-secondary" id="resetTimerBtn">초기화</button>
+          </div>
+
+          <div class="duration-grid">
+            <div class="duration-control">
+              <label class="duration-label" for="focusMinInput">집중 시간 (분)</label>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" data-step="focus" data-delta="-5" aria-label="집중 시간 5분 감소">−</button>
+                <input type="number" id="focusMinInput" class="stepper-input" min="1" max="120" value="25" inputmode="numeric" />
+                <button type="button" class="stepper-btn" data-step="focus" data-delta="5" aria-label="집중 시간 5분 증가">+</button>
+              </div>
+            </div>
+            <div class="duration-control">
+              <label class="duration-label" for="breakMinInput">휴식 시간 (분)</label>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" data-step="break" data-delta="-1" aria-label="휴식 시간 1분 감소">−</button>
+                <input type="number" id="breakMinInput" class="stepper-input" min="1" max="60" value="5" inputmode="numeric" />
+                <button type="button" class="stepper-btn" data-step="break" data-delta="1" aria-label="휴식 시간 1분 증가">+</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Focus Analytics Card -->
+        <section class="card" aria-label="집중 리포트">
+          <div class="card-header">
+            <h2 class="card-title">집중 리포트</h2>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span class="kpi-label">오늘 집중</span>
+              <span class="kpi-value" id="kpiTodayMinutes">0분</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">완료 세션</span>
+              <span class="kpi-value" id="kpiTodaySessions">0회</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">할 일 완료율</span>
+              <span class="kpi-value" id="kpiCompletionRate">0%</span>
+              <div class="progress-bar-wrap" aria-hidden="true">
+                <div class="progress-bar-fill" id="kpiCompletionBar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-header">
+            <span class="chart-subtitle">최근 7일 집중 추이</span>
+            <span class="chart-readout" id="chartReadout">오늘 · 0분</span>
+          </div>
+          <div class="chart-container" id="chartContainer"></div>
+        </section>
+      </div>
+
+      <!-- Priority Task Manager Card -->
+      <div class="right-col">
+        <section class="card" aria-label="우선순위 할 일 관리">
+          <div class="card-header">
+            <h2 class="card-title">우선순위 할 일 <span id="taskCounter" style="color: var(--text-muted); font-weight: 600;"></span></h2>
+            <button type="button" class="clear-done-btn" id="clearCompletedBtn" hidden>완료 항목 정리</button>
+          </div>
+
+          <form class="task-form" id="taskForm">
+            <div class="task-input-row">
+              <input
+                type="text"
+                id="taskTitleInput"
+                class="text-input"
+                placeholder="시험 범위나 과제 입력 (예: 생체재료 5장 요약)"
+                maxlength="80"
+                autocomplete="off"
+                aria-label="할 일 내용"
+              />
+              <button type="submit" class="btn-primary" style="min-width: 72px; min-height: 46px;">추가</button>
+            </div>
+            <div class="priority-picker" role="radiogroup" aria-label="우선순위 선택">
+              <button type="button" class="prio-choice selected" data-prio="high" role="radio" aria-checked="true">높음</button>
+              <button type="button" class="prio-choice" data-prio="medium" role="radio" aria-checked="false">보통</button>
+              <button type="button" class="prio-choice" data-prio="low" role="radio" aria-checked="false">낮음</button>
+            </div>
+          </form>
+
+          <div class="filter-bar" id="filterBar" role="tablist" aria-label="할 일 필터">
+            <button type="button" class="filter-chip active" data-filter="all">전체</button>
+            <button type="button" class="filter-chip" data-filter="active">진행 중</button>
+            <button type="button" class="filter-chip" data-filter="completed">완료</button>
+            <button type="button" class="filter-chip" data-filter="high">높음</button>
+            <button type="button" class="filter-chip" data-filter="medium">보통</button>
+            <button type="button" class="filter-chip" data-filter="low">낮음</button>
+          </div>
+
+          <ul class="task-list" id="taskList"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- In-app Toast Region -->
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+
+  <!-- In-app Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc" hidden>
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle">확인</h3>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modalCancelBtn">취소</button>
+        <button type="button" class="btn-danger" id="modalConfirmBtn">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'focusdesk_state_v1';
+      const RING_RADIUS = 98;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+      const PRIORITY_WEIGHT = { high: 0, medium: 1, low: 2 };
+      const PRIORITY_LABEL = { high: '높음', medium: '보통', low: '낮음' };
+
+      const ICONS = {
+        sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>',
+        moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+        soundOn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        soundOff: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>',
+        trash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+      };
+
+      const dom = {
+        todayDateLabel: document.getElementById('todayDateLabel'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        focusBannerLabel: document.getElementById('focusBannerLabel'),
+        focusBannerTitle: document.getElementById('focusBannerTitle'),
+        focusBannerAction: document.getElementById('focusBannerAction'),
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        timerRing: document.getElementById('timerRing'),
+        timerDisplay: document.getElementById('timerDisplay'),
+        timerStatusText: document.getElementById('timerStatusText'),
+        startPauseBtn: document.getElementById('startPauseBtn'),
+        resetTimerBtn: document.getElementById('resetTimerBtn'),
+        focusMinInput: document.getElementById('focusMinInput'),
+        breakMinInput: document.getElementById('breakMinInput'),
+        stepperBtns: document.querySelectorAll('.stepper-btn'),
+        kpiTodayMinutes: document.getElementById('kpiTodayMinutes'),
+        kpiTodaySessions: document.getElementById('kpiTodaySessions'),
+        kpiCompletionRate: document.getElementById('kpiCompletionRate'),
+        kpiCompletionBar: document.getElementById('kpiCompletionBar'),
+        chartReadout: document.getElementById('chartReadout'),
+        chartContainer: document.getElementById('chartContainer'),
+        taskCounter: document.getElementById('taskCounter'),
+        clearCompletedBtn: document.getElementById('clearCompletedBtn'),
+        taskForm: document.getElementById('taskForm'),
+        taskTitleInput: document.getElementById('taskTitleInput'),
+        prioChoices: document.querySelectorAll('.prio-choice'),
+        filterBar: document.getElementById('filterBar'),
+        taskList: document.getElementById('taskList'),
+        toastRegion: document.getElementById('toastRegion'),
+        confirmModal: document.getElementById('confirmModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalDesc: document.getElementById('modalDesc'),
+        modalCancelBtn: document.getElementById('modalCancelBtn'),
+        modalConfirmBtn: document.getElementById('modalConfirmBtn')
+      };
+
+      function getLocalDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatMinutes(totalMin) {
+        if (totalMin < 60) return `${totalMin}분`;
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return m === 0 ? `${h}시간` : `${h}시간 ${m}분`;
+      }
+
+      function formatClock(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const min = Math.floor(totalSec / 60);
+        const sec = totalSec % 60;
+        return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function createDefaultState() {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        return {
+          theme: prefersDark ? 'dark' : 'light',
+          soundEnabled: true,
+          selectedPriority: 'high',
+          filter: 'all',
+          pinnedTaskId: null,
+          selectedChartDate: getLocalDateKey(),
+          tasks: [],
+          history: {},
+          timer: {
+            mode: 'focus',
+            status: 'idle',
+            focusMinutes: 25,
+            breakMinutes: 5,
+            sessionDurationMin: 25,
+            remainingMs: 25 * 60 * 1000,
+            endTimestamp: null
+          }
+        };
+      }
+
+      function loadState() {
+        const defaults = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaults,
+            ...parsed,
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+            history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
+            timer: {
+              ...defaults.timer,
+              ...(parsed.timer || {})
+            }
+          };
+        } catch {
+          return defaults;
+        }
+      }
+
+      let state = loadState();
+      let tickHandle = null;
+      let pendingModalAction = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showToast('저장 공간이 부족해 일부 상태가 저장되지 않았습니다.');
+        }
+      }
+
+      /* Audio Chime (Pure Web Audio API, zero external assets) */
+      function playChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.36);
+          });
+        } catch {
+          // Audio playback blocked before interaction
+        }
+      }
+
+      /* In-app Toast */
+      function showToast(message) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        dom.toastRegion.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2600);
+      }
+
+      /* In-app Modal */
+      function openConfirmModal({ title, desc, confirmLabel = '삭제', onConfirm }) {
+        dom.modalTitle.textContent = title;
+        dom.modalDesc.textContent = desc;
+        dom.modalConfirmBtn.textContent = confirmLabel;
+        pendingModalAction = onConfirm;
+        dom.confirmModal.hidden = false;
+        dom.modalConfirmBtn.focus();
+      }
+
+      function closeConfirmModal() {
+        dom.confirmModal.hidden = true;
+        pendingModalAction = null;
+      }
+
+      /* Timer Engine (Timestamp-based drift-free calculation) */
+      function getModeDurationMs(mode) {
+        const mins = mode === 'focus' ? state.timer.focusMinutes : state.timer.breakMinutes;
+        return mins * 60 * 1000;
+      }
+
+      function stopTickLoop() {
+        if (tickHandle !== null) {
+          clearInterval(tickHandle);
+          tickHandle = null;
+        }
+      }
+
+      function startTickLoop() {
+        stopTickLoop();
+        tickHandle = setInterval(syncRunningTimer, 250);
+      }
+
+      function syncRunningTimer() {
+        if (state.timer.status !== 'running' || !state.timer.endTimestamp) {
+          stopTickLoop();
+          return;
+        }
+        const remaining = state.timer.endTimestamp - Date.now();
+        if (remaining <= 0) {
+          completeCurrentSession(state.timer.endTimestamp);
+        } else {
+          state.timer.remainingMs = remaining;
+          renderTimer();
+        }
+      }
+
+      function completeCurrentSession(completedAtTs = Date.now()) {
+        stopTickLoop();
+        const finishedMode = state.timer.mode;
+        state.timer.status = 'idle';
+        state.timer.endTimestamp = null;
+
+        if (finishedMode === 'focus') {
+          const loggedMinutes = state.timer.sessionDurationMin || state.timer.focusMinutes;
+          const dateKey = getLocalDateKey(new Date(completedAtTs));
+          if (!state.history[dateKey]) {
+            state.history[dateKey] = { minutes: 0, sessions: 0 };
+          }
+          state.history[dateKey].minutes += loggedMinutes;
+          state.history[dateKey].sessions += 1;
+          state.selectedChartDate = dateKey;
+
+          const activeTask = getActiveFocusTask();
+          if (activeTask) {
+            activeTask.pomodoros = (activeTask.pomodoros || 0) + 1;
+          }
+
+          state.timer.mode = 'break';
+          state.timer.sessionDurationMin = state.timer.breakMinutes;
+          state.timer.remainingMs = getModeDurationMs('break');
+          playChime();
+          showToast(`집중 완료! +${loggedMinutes}분 기록되었습니다. 휴식을 시작하세요.`);
+        } else {
+          state.timer.mode = 'focus';
+          state.timer.sessionDurationMin = state.timer.focusMinutes;
+          state.timer.remainingMs = getModeDurationMs('focus');
+          playChime();
+          showToast('휴식 종료! 다음 집중 세션을 시작할 준비가 되었습니다.');
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function toggleStartPause() {
+        const t = state.timer;
+        if (t.status === 'running') {
+          t.remainingMs = Math.max(0, t.endTimestamp - Date.now());
+          t.endTimestamp = null;
+          t.status = 'paused';
+          stopTickLoop();
+          saveState();
+          renderTimer();
+          return;
+        }
+
+        if (t.status === 'idle') {
+          t.sessionDurationMin = t.mode === 'focus' ? t.focusMinutes : t.breakMinutes;
+          t.remainingMs = t.sessionDurationMin * 60 * 1000;
+        }
+
+        t.status = 'running';
+        t.endTimestamp = Date.now() + t.remainingMs;
+        saveState();
+        startTickLoop();
+        renderTimer();
+      }
+
+      function resetTimer() {
+        stopTickLoop();
+        const t = state.timer;
+        t.status = 'idle';
+        t.endTimestamp = null;
+        t.sessionDurationMin = t.mode === 'focus' ? t.focusMinutes : t.breakMinutes;
+        t.remainingMs = getModeDurationMs(t.mode);
+        saveState();
+        renderTimer();
+        showToast('타이머를 초기화했습니다.');
+      }
+
+      function switchTimerMode(mode) {
+        if (state.timer.mode === mode) return;
+        stopTickLoop();
+        state.timer.mode = mode;
+        state.timer.status = 'idle';
+        state.timer.endTimestamp = null;
+        state.timer.sessionDurationMin = mode === 'focus' ? state.timer.focusMinutes : state.timer.breakMinutes;
+        state.timer.remainingMs = getModeDurationMs(mode);
+        saveState();
+        renderTimer();
+      }
+
+      function updateDurationSetting(type, rawValue) {
+        const min = 1;
+        const max = type === 'focus' ? 120 : 60;
+        let val = parseInt(rawValue, 10);
+        if (Number.isNaN(val)) val = type === 'focus' ? 25 : 5;
+        const clamped = Math.min(max, Math.max(min, val));
+        if (clamped !== val) {
+          showToast(`${type === 'focus' ? '집중' : '휴식'} 시간은 ${min}~${max}분 사이로 설정할 수 있습니다.`);
+        }
+
+        if (type === 'focus') {
+          state.timer.focusMinutes = clamped;
+        } else {
+          state.timer.breakMinutes = clamped;
+        }
+
+        if (state.timer.status === 'idle' && state.timer.mode === type) {
+          state.timer.sessionDurationMin = clamped;
+          state.timer.remainingMs = clamped * 60 * 1000;
+        } else if (state.timer.mode === type && state.timer.status !== 'idle') {
+          showToast('진행 중인 세션 종료 후 새 시간이 적용됩니다.');
+        }
+
+        saveState();
+        renderTimer();
+      }
+
+      /* Task Operations */
+      function getSortedTasks(tasks) {
+        return [...tasks].sort((a, b) => {
+          if (a.completed !== b.completed) return a.completed ? 1 : -1;
+          if (PRIORITY_WEIGHT[a.priority] !== PRIORITY_WEIGHT[b.priority]) {
+            return PRIORITY_WEIGHT[a.priority] - PRIORITY_WEIGHT[b.priority];
+          }
+          return b.createdAt - a.createdAt;
+        });
+      }
+
+      function getActiveFocusTask() {
+        if (state.pinnedTaskId) {
+          const pinned = state.tasks.find((t) => t.id === state.pinnedTaskId && !t.completed);
+          if (pinned) return pinned;
+          state.pinnedTaskId = null;
+        }
+        const sortedIncomplete = getSortedTasks(state.tasks.filter((t) => !t.completed));
+        return sortedIncomplete[0] || null;
+      }
+
+      function addTask(title, priority) {
+        const clean = title.trim();
+        if (!clean) {
+          showToast('할 일 내용을 입력해 주세요.');
+          dom.taskTitleInput.focus();
+          return;
+        }
+        const task = {
+          id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          title: clean,
+          priority,
+          completed: false,
+          pomodoros: 0,
+          createdAt: Date.now()
+        };
+        state.tasks.push(task);
+        saveState();
+        renderAll();
+        dom.taskTitleInput.value = '';
+        showToast('할 일이 추가되었습니다.');
+      }
+
+      function toggleTaskComplete(id) {
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task) return;
+        task.completed = !task.completed;
+        if (task.completed && state.pinnedTaskId === id) {
+          state.pinnedTaskId = null;
+        }
+        saveState();
+        renderAll();
+      }
+
+      function togglePinTask(id) {
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task || task.completed) return;
+        if (state.pinnedTaskId === id) {
+          state.pinnedTaskId = null;
+          showToast('집중 고정을 해제했습니다.');
+        } else {
+          state.pinnedTaskId = id;
+          showToast('상단 타이머에 집중 과제로 고정했습니다.');
+        }
+        saveState();
+        renderAll();
+      }
+
+      function requestDeleteTask(id) {
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task) return;
+        openConfirmModal({
+          title: '할 일 삭제',
+          desc: `"${task.title}" 항목을 삭제할까요?`,
+          confirmLabel: '삭제',
+          onConfirm: () => {
+            state.tasks = state.tasks.filter((t) => t.id !== id);
+            if (state.pinnedTaskId === id) state.pinnedTaskId = null;
+            saveState();
+            renderAll();
+            showToast('할 일을 삭제했습니다.');
+          }
+        });
+      }
+
+      function requestClearCompleted() {
+        const doneCount = state.tasks.filter((t) => t.completed).length;
+        if (doneCount === 0) return;
+        openConfirmModal({
+          title: '완료 항목 정리',
+          desc: `완료된 할 일 ${doneCount}개를 모두 삭제할까요?`,
+          confirmLabel: '정리',
+          onConfirm: () => {
+            state.tasks = state.tasks.filter((t) => !t.completed);
+            saveState();
+            renderAll();
+            showToast(`완료 항목 ${doneCount}개를 정리했습니다.`);
+          }
+        });
+      }
+
+      /* Rendering */
+      function renderThemeAndHeader() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        dom.themeToggleBtn.innerHTML = state.theme === 'dark' ? ICONS.sun : ICONS.moon;
+        dom.soundToggleBtn.innerHTML = state.soundEnabled ? ICONS.soundOn : ICONS.soundOff;
+        dom.soundToggleBtn.style.opacity = state.soundEnabled ? '1' : '0.55';
+
+        const now = new Date();
+        const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+        dom.todayDateLabel.textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 (${weekdays[now.getDay()]})`;
+      }
+
+      function renderFocusBanner() {
+        const active = getActiveFocusTask();
+        if (!active) {
+          dom.focusBannerLabel.textContent = '현재 집중 대상';
+          dom.focusBannerTitle.textContent = '할 일을 추가하면 최우선 항목이 자동 표시됩니다';
+          dom.focusBannerTitle.classList.add('focus-banner-empty');
+          dom.focusBannerAction.hidden = true;
+          return;
+        }
+
+        const isPinned = state.pinnedTaskId === active.id;
+        dom.focusBannerLabel.textContent = isPinned ? '고정된 집중 과제' : '추천 최우선 과제';
+        dom.focusBannerTitle.textContent = `[${PRIORITY_LABEL[active.priority]}] ${active.title}`;
+        dom.focusBannerTitle.classList.remove('focus-banner-empty');
+        dom.focusBannerAction.hidden = false;
+        dom.focusBannerAction.textContent = isPinned ? '고정 해제' : '이 과제 고정';
+        dom.focusBannerAction.dataset.taskId = active.id;
+      }
+
+      function renderTimer() {
+        const t = state.timer;
+        const isBreak = t.mode === 'break';
+
+        dom.modeBtns.forEach((btn) => {
+          const active = btn.dataset.mode === t.mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        const totalMs = (t.sessionDurationMin || (isBreak ? t.breakMinutes : t.focusMinutes)) * 60 * 1000;
+        const ratio = Math.min(1, Math.max(0, t.remainingMs / totalMs));
+        const offset = RING_CIRCUMFERENCE * (1 - ratio);
+
+        dom.timerRing.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+        dom.timerRing.style.strokeDashoffset = `${offset}`;
+        dom.timerRing.classList.toggle('is-break', isBreak);
+
+        const clockStr = formatClock(t.remainingMs);
+        dom.timerDisplay.textContent = clockStr;
+
+        if (t.status === 'running') {
+          dom.timerStatusText.textContent = isBreak ? '휴식 진행 중' : '집중 진행 중';
+          dom.startPauseBtn.textContent = '일시정지';
+          document.title = `${clockStr} · ${isBreak ? '휴식' : '집중'} | FocusDesk`;
+        } else if (t.status === 'paused') {
+          dom.timerStatusText.textContent = '일시정지됨';
+          dom.startPauseBtn.textContent = '이어서 시작';
+          document.title = `일시정지 ${clockStr} | FocusDesk`;
+        } else {
+          dom.timerStatusText.textContent = isBreak ? '휴식 대기' : '집중 대기';
+          dom.startPauseBtn.textContent = isBreak ? '휴식 시작' : '집중 시작';
+          document.title = 'FocusDesk — 모바일 집중·과제 대시보드';
+        }
+
+        dom.startPauseBtn.classList.toggle('is-break', isBreak);
+
+        if (document.activeElement !== dom.focusMinInput) {
+          dom.focusMinInput.value = t.focusMinutes;
+        }
+        if (document.activeElement !== dom.breakMinInput) {
+          dom.breakMinInput.value = t.breakMinutes;
+        }
+      }
+
+      function renderTasks() {
+        const total = state.tasks.length;
+        const completedCount = state.tasks.filter((t) => t.completed).length;
+        dom.taskCounter.textContent = total > 0 ? `(${completedCount}/${total})` : '';
+        dom.clearCompletedBtn.hidden = completedCount === 0;
+
+        dom.prioChoices.forEach((btn) => {
+          const selected = btn.dataset.prio === state.selectedPriority;
+          btn.classList.toggle('selected', selected);
+          btn.setAttribute('aria-checked', String(selected));
+        });
+
+        dom.filterBar.querySelectorAll('.filter-chip').forEach((chip) => {
+          chip.classList.toggle('active', chip.dataset.filter === state.filter);
+        });
+
+        const filtered = getSortedTasks(state.tasks).filter((task) => {
+          if (state.filter === 'active') return !task.completed;
+          if (state.filter === 'completed') return task.completed;
+          if (state.filter === 'high' || state.filter === 'medium' || state.filter === 'low') {
+            return task.priority === state.filter;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          const emptyMsg = total === 0
+            ? '오늘 끝낼 과제나 시험 범위를 1개만 먼저 등록해 보세요.'
+            : '선택한 필터에 해당하는 할 일이 없습니다.';
+          dom.taskList.innerHTML = `<li class="empty-state">${emptyMsg}</li>`;
+          return;
+        }
+
+        dom.taskList.innerHTML = filtered.map((task) => {
+          const isPinned = state.pinnedTaskId === task.id && !task.completed;
+          const pomoText = task.pomodoros > 0 ? `<span class="pomo-badge">집중 ${task.pomodoros}회</span>` : '';
+          return `
+            <li class="task-item ${task.completed ? 'is-done' : ''} ${isPinned ? 'is-pinned' : ''}" data-id="${task.id}">
+              <button type="button" class="check-btn" data-action="toggle" aria-label="${task.completed ? '완료 취소' : '완료 처리'}">
+                <span class="check-box">${task.completed ? ICONS.check : ''}</span>
+              </button>
+              <div class="task-body">
+                <div class="task-title">${escapeHtml(task.title)}</div>
+                <div class="task-meta">
+                  <span class="prio-tag ${task.priority}">${PRIORITY_LABEL[task.priority]}</span>
+                  ${pomoText}
+                </div>
+              </div>
+              <div class="task-actions">
+                ${task.completed ? '' : `
+                  <button type="button" class="pin-btn ${isPinned ? 'active' : ''}" data-action="pin" aria-label="${isPinned ? '집중 고정 해제' : '타이머에 집중 고정'}" title="타이머 집중 대상 고정">
+                    ${ICONS.pin}
+                  </button>
+                `}
+                <button type="button" class="del-btn" data-action="delete" aria-label="할 일 삭제" title="삭제">
+                  ${ICONS.trash}
+                </button>
+              </div>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderAnalytics() {
+        const todayKey = getLocalDateKey();
+        const todayData = state.history[todayKey] || { minutes: 0, sessions: 0 };
+        const totalTasks = state.tasks.length;
+        const doneTasks = state.tasks.filter((t) => t.completed).length;
+        const rate = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+
+        dom.kpiTodayMinutes.textContent = formatMinutes(todayData.minutes);
+        dom.kpiTodaySessions.textContent = `${todayData.sessions}회`;
+        dom.kpiCompletionRate.textContent = `${rate}%`;
+        dom.kpiCompletionBar.style.width = `${rate}%`;
+
+        // Build last 7 days dataset
+        const days = [];
+        const base = new Date();
+        base.setHours(12, 0, 0, 0);
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(base);
+          d.setDate(base.getDate() - i);
+          const key = getLocalDateKey(d);
+          const entry = state.history[key] || { minutes: 0, sessions: 0 };
+          days.push({
+            key,
+            label: i === 0 ? '오늘' : `${d.getMonth() + 1}/${d.getDate()}`,
+            minutes: entry.minutes || 0,
+            sessions: entry.sessions || 0,
+            isToday: i === 0
+          });
+        }
+
+        const selected = days.find((d) => d.key === state.selectedChartDate) || days[days.length - 1];
+        dom.chartReadout.textContent = `${selected.label} · ${formatMinutes(selected.minutes)} (${selected.sessions}세션)`;
+
+        // Render SVG Bar Chart
+        const width = 340;
+        const height = 148;
+        const padLeft = 30;
+        const padRight = 10;
+        const padTop = 20;
+        const padBottom = 26;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const maxMinutes = Math.max(...days.map((d) => d.minutes), 30);
+        const yMax = Math.ceil(maxMinutes / 30) * 30;
+        const yTicks = [0, Math.round(yMax / 2), yMax];
+
+        const gridSvg = yTicks.map((val) => {
+          const y = padTop + plotH - (val / yMax) * plotH;
+          return `
+            <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="var(--border)" stroke-dasharray="${val === 0 ? '0' : '3 3'}" stroke-width="1"/>
+            <text x="${padLeft - 6}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="var(--text-muted)">${val}</text>
+          `;
+        }).join('');
+
+        const colW = plotW / days.length;
+        const barW = Math.min(26, colW * 0.56);
+
+        const barsSvg = days.map((day, idx) => {
+          const cx = padLeft + colW * idx + colW / 2;
+          const rawH = (day.minutes / yMax) * plotH;
+          const barH = day.minutes > 0 ? Math.max(6, rawH) : 3;
+          const y = padTop + plotH - barH;
+          const isSelected = day.key === selected.key;
+          const fill = day.isToday
+            ? 'var(--primary)'
+            : isSelected
+              ? 'var(--break)'
+              : 'var(--text-muted)';
+          const fillOpacity = day.minutes === 0 ? 0.25 : (day.isToday || isSelected ? 1 : 0.45);
+
+          return `
+            <g class="chart-bar-hit" data-chart-date="${day.key}" role="button" tabindex="0" aria-label="${day.label} ${day.minutes}분 집중">
+              <rect x="${cx - colW / 2}" y="${padTop}" width="${colW}" height="${plotH + padBottom}" fill="transparent"/>
+              <rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="${fill}" fill-opacity="${fillOpacity}"/>
+              ${day.minutes > 0 ? `<text x="${cx}" y="${y - 5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${day.minutes}</text>` : ''}
+              <text x="${cx}" y="${height - 7}" text-anchor="middle" font-size="10" font-weight="${day.isToday || isSelected ? '700' : '500'}" fill="${day.isToday || isSelected ? 'var(--text)' : 'var(--text-muted)'}">${day.label}</text>
+            </g>
+          `;
+        }).join('');
+
+        dom.chartContainer.innerHTML = `
+          <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="최근 7일 집중 시간 막대 차트">
+            ${gridSvg}
+            ${barsSvg}
+          </svg>
+        `;
+      }
+
+      function renderAll() {
+        renderThemeAndHeader();
+        renderFocusBanner();
+        renderTimer();
+        renderTasks();
+        renderAnalytics();
+      }
+
+      /* Event Bindings */
+      dom.themeToggleBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        renderThemeAndHeader();
+      });
+
+      dom.soundToggleBtn.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderThemeAndHeader();
+        showToast(state.soundEnabled ? '세션 종료 알림음을 켰습니다.' : '알림음을 껐습니다.');
+      });
+
+      dom.focusBannerAction.addEventListener('click', () => {
+        const id = dom.focusBannerAction.dataset.taskId;
+        if (id) togglePinTask(id);
+      });
+
+      dom.modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTimerMode(btn.dataset.mode));
+      });
+
+      dom.startPauseBtn.addEventListener('click', toggleStartPause);
+      dom.resetTimerBtn.addEventListener('click', resetTimer);
+
+      dom.stepperBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.step;
+          const delta = parseInt(btn.dataset.delta, 10);
+          const current = type === 'focus' ? state.timer.focusMinutes : state.timer.breakMinutes;
+          updateDurationSetting(type, current + delta);
+        });
+      });
+
+      dom.focusMinInput.addEventListener('change', (e) => updateDurationSetting('focus', e.target.value));
+      dom.breakMinInput.addEventListener('change', (e) => updateDurationSetting('break', e.target.value));
+
+      dom.prioChoices.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedPriority = btn.dataset.prio;
+          saveState();
+          renderTasks();
+        });
+      });
+
+      dom.taskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addTask(dom.taskTitleInput.value, state.selectedPriority);
+      });
+
+      dom.filterBar.addEventListener('click', (e) => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        state.filter = chip.dataset.filter;
+        saveState();
+        renderTasks();
+      });
+
+      dom.taskList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const item = btn.closest('.task-item');
+        if (!item) return;
+        const id = item.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'toggle') toggleTaskComplete(id);
+        else if (action === 'pin') togglePinTask(id);
+        else if (action === 'delete') requestDeleteTask(id);
+      });
+
+      dom.clearCompletedBtn.addEventListener('click', requestClearCompleted);
+
+      dom.chartContainer.addEventListener('click', (e) => {
+        const bar = e.target.closest('[data-chart-date]');
+        if (!bar) return;
+        state.selectedChartDate = bar.dataset.chartDate;
+        renderAnalytics();
+      });
+
+      dom.chartContainer.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const bar = e.target.closest('[data-chart-date]');
+        if (!bar) return;
+        e.preventDefault();
+        state.selectedChartDate = bar.dataset.chartDate;
+        renderAnalytics();
+      });
+
+      /* Modal Controls */
+      dom.modalCancelBtn.addEventListener('click', closeConfirmModal);
+      dom.modalConfirmBtn.addEventListener('click', () => {
+        const action = pendingModalAction;
+        closeConfirmModal();
+        if (typeof action === 'function') action();
+      });
+      dom.confirmModal.addEventListener('click', (e) => {
+        if (e.target === dom.confirmModal) closeConfirmModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !dom.confirmModal.hidden) closeConfirmModal();
+      });
+
+      /* Background Tab Return Synchronization */
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncRunningTimer();
+          renderThemeAndHeader();
+        }
+      });
+
+      /* Bootstrap & Recover Active Running Session */
+      function init() {
+        if (state.timer.status === 'running' && state.timer.endTimestamp) {
+          const left = state.timer.endTimestamp - Date.now();
+          if (left <= 0) {
+            completeCurrentSession(state.timer.endTimestamp);
+            return;
+          }
+          state.timer.remainingMs = left;
+          startTickLoop();
+        }
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
