@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Persona Pattern Lab — 단계별 웹앱 비교 허브</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --lv3: #0f766e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 32px 20px 48px;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    header { margin-bottom: 28px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(22px, 4vw, 30px); letter-spacing: -0.02em; margin-bottom: 8px; }
+    .desc { color: var(--muted); font-size: 15px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+      border-color: #cbd5e1;
+    }
+    .card.featured {
+      border-color: #99f6e4;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+    .featured .badge { background: #ccfbf1; color: var(--lv3); }
+    .card h2 { font-size: 18px; margin-bottom: 6px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--text);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn:hover { opacity: 0.9; }
+    .featured .btn { background: var(--lv3); }
+    footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="eyebrow">디지털리터러시와 자아관리 · 개인 포트폴리오</span>
+      <h1>페르소나 강도별 AI 웹앱 생성 비교 실험</h1>
+      <p class="desc">단일 생성형 AI 모델 환경에서 페르소나 패턴 강도(Lv.0 → Lv.3)에 따른 아이디어 기획 및 코드 구현 품질 변화를 직접 실행해 비교할 수 있습니다.</p>
+    </header>
+
+    <section class="grid" aria-label="실험 버전 목록">
+      <article class="card">
+        <div>
+          <span class="badge">Lv.0 · 대조군</span>
+          <h2>무(無) 페르소나 기본 생성</h2>
+          <p>역할과 제약 없이 단순 1줄 요청으로 생성한 기본 공부 타이머·할 일 웹앱입니다.</p>
+        </div>
+        <a class="btn" href="./lv0_personal.html" target="_blank" rel="noopener noreferrer">Lv.0 실행하기 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="badge">Lv.1 · 기초</span>
+          <h2>단일 페르소나 적용</h2>
+          <p>프로덕트 기획자·프론트엔드 개발자 역할 1줄을 부여해 핵심 기능 5가지를 구현했습니다.</p>
+        </div>
+        <a class="btn" href="./lv1_personal.html" target="_blank" rel="noopener noreferrer">Lv.1 실행하기 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="badge">Lv.2 · 심화</span>
+          <h2>4요소 + 사용자 페르소나</h2>
+          <p>모바일·태블릿 학습자 맥락, 프롬프트 4대 구성요소, 기술 제약 조건을 통합 반영했습니다.</p>
+        </div>
+        <a class="btn" href="./lv2_personal.html" target="_blank" rel="noopener noreferrer">Lv.2 실행하기 →</a>
+      </article>
+
+      <article class="card featured">
+        <div>
+          <span class="badge">Lv.3 · 최종 워크플로우</span>
+          <h2>3인 멀티 페르소나 + QA 디버깅</h2>
+          <p>에듀테크 PM·시니어 아키텍트·QA 엔지니어 3단계 협업과 실구동 오류 직접 수정이 반영된 최종본입니다.</p>
+        </div>
+        <a class="btn" href="./lv3_personal.html" target="_blank" rel="noopener noreferrer">Lv.3 최종본 실행하기 →</a>
+      </article>
+    </section>
+
+    <footer>
+      <span>통제 조건: 단일 AI 모델 · 단계별 독립 세션 · 순수 HTML/CSS/JS</span>
+      <span>모든 입력 데이터는 브라우저 로컬(localStorage)에만 저장됩니다.</span>
+    </footer>
+  </main>
+</body>
+</html>
